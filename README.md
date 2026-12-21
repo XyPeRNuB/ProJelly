@@ -10,6 +10,11 @@ Together, Live TV, Seerr, gamepad and TV navigation.
 
 <p align="center"><img src="assets/jellylab/tv_banner.svg" alt="ProJelly" width="520"></p>
 
+## Download
+
+**[Latest release →](https://github.com/XyPeRNuB/ProJelly/releases/latest)**: Windows installer or portable zip, and Android APKs.
+Windows shows a SmartScreen warning because the app isn't code-signed: **More info → Run anyway**.
+
 ## What ProJelly adds
 
 - **The JellyLab theme, by default:** near-black with the JellyLab crimson and the Inter typeface. Every Plezy theme and
@@ -41,7 +46,7 @@ ProJelly does not update itself, and it is built for Windows x64 and 64-bit Andr
 ## Building
 
 - **Android:** `flutter build apk --release --split-per-abi --dart-define=SUPPORTER_MODE=unlocked`
-- **Windows:** run the *ProJelly build* GitHub Actions workflow (by hand, or push a `jlp-v*` tag) for an installer and a
+- **Windows:** run the *ProJelly build* GitHub Actions workflow (by hand, or push a `v*` tag to publish a release) for an installer and a
   portable zip, or on Windows: `flutter precache --windows`, `windows\tool\install-patched-engine.ps1`, then
   `flutter build windows --release --dart-define=SUPPORTER_MODE=unlocked` (needs Visual Studio 2022 with C++ and a JDK).
 

@@ -1,12 +1,13 @@
-# ProJelly builds: Windows x64 (installer + portable) on a GitHub Windows
-# runner. Plezy's own workflows are kept in .github/workflows-upstream for
-# reference and do not run here.
+# ProJelly release build: Windows x64 installer + portable zip, built on a
+# GitHub Windows runner. Push a v* tag to publish a release with them; run it
+# by hand to just build (files appear as a workflow artifact).
+# Plezy's own workflows are kept in .github/workflows-upstream and don't run.
 name: ProJelly build
 
 on:
   workflow_dispatch:
   push:
-    tags: ["jlp-v*"]
+    tags: ["v*"]
 
 permissions:
   contents: write
@@ -49,24 +50,31 @@ jobs:
             if (-not (Test-Path (Join-Path $dir $f))) { throw "missing $f" }
           }
 
-      - name: Installer and portable
+      - name: Installer and portable zip
         shell: pwsh
         run: |
-          $v = (python3 scripts/pubspec_version.py pubspec.yaml).Split('+')[0]
-          .\windows\build-installer.ps1 -X64BuildDir "build/windows/x64/runner/Release" -Version "$v"
-          Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath "projelly-windows-x64-portable.zip"
+          $v = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value
+          New-Item -ItemType Directory -Force out | Out-Null
+          .\windows\build-installer.ps1 -X64BuildDir "build/windows/x64/runner/Release" -Version "$v" -OutputDir out
+          $setup = Get-ChildItem -Recurse -Filter projelly-windows-installer.exe | Select-Object -First 1
+          if (-not $setup) { throw "installer not built" }
+          Move-Item $setup.FullName "out/ProJelly-$v-Windows-Setup.exe" -Force
+          Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath "out/ProJelly-$v-Windows-Portable.zip"
+          Get-ChildItem out
 
       - uses: actions/upload-artifact@v4
         with:
           name: projelly-windows
           path: |
-            **/projelly-windows-installer.exe
-            projelly-windows-x64-portable.zip
+            out/*.exe
+            out/*.zip
 
-      - name: Release
+      - name: Publish release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          name: ProJelly ${{ github.ref_name }}
+          body_path: RELEASE_NOTES.md
           files: |
-            **/projelly-windows-installer.exe
-            projelly-windows-x64-portable.zip
+            out/*.exe
+            out/*.zip
