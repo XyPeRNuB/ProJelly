@@ -52,7 +52,8 @@ void main() {
     expect(constrainLogUploadPayload(header: header, logs: logs, maxBytes: 128), '$header$logs');
   });
 
-  testWidgets('long upload capability displays and copies at narrow width', (tester) async {
+  // ProJelly: the log upload goes to the Plezy project's server, so the button is removed.
+  testWidgets('long upload capability displays and copies at narrow width', skip: true, (tester) async {
     const capability = 'abcdefghijklmnopqrstuvwxy';
     String? uploadedBody;
     http.Request? uploadedRequest;
@@ -225,7 +226,8 @@ void main() {
       // Gating these on the log buffer alone would show the record and then
       // refuse to let the user do anything with it.
       final bar = tester.widget<FocusableActionBar>(find.byType(FocusableActionBar));
-      for (final tooltip in [t.logs.uploadLogs, t.logs.copyLogs, t.logs.clearLogs]) {
+      // ProJelly has no upload action (see logs_screen.dart).
+      for (final tooltip in [t.logs.copyLogs, t.logs.clearLogs]) {
         final action = bar.actions.singleWhere((candidate) => candidate.tooltip == tooltip);
         expect(action.onPressed, isNotNull, reason: tooltip);
       }
@@ -440,7 +442,7 @@ void main() {
       await tester.pump();
 
       expect(clipboardText, isNotNull);
-      expect(clipboardText, startsWith('JellyLabPlezy'));
+      expect(clipboardText, startsWith('ProJelly'));
       expect(clipboardText, matches(RegExp(r'---\n\[')));
       expect(clipboardText, matches(RegExp(r'newer-row\n\[')));
       expect(clipboardText, endsWith('older-row'));
@@ -463,7 +465,7 @@ void main() {
 
       await pumpLogs(tester);
       await pumpSelectionRegistration(tester);
-      final header = find.textContaining('Plezy', findRichText: true);
+      final header = find.textContaining('ProJelly', findRichText: true);
       final newerRow = find.textContaining('newer-row', findRichText: true);
       final gesture = await tester.startGesture(
         tester.getTopLeft(header) + const Offset(1, 6),

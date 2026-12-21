@@ -60,7 +60,11 @@ class TrackerServiceInfo {
 
   /// Display order shared by every list. Built per call because [displayName]
   /// reads the active locale.
-  static List<TrackerServiceInfo> get all => [
+  /// ProJelly: none. Every tracker signs in through app registrations and an
+  /// OAuth proxy that belong to the Plezy project, which a fork may not use.
+  static List<TrackerServiceInfo> get all => const bool.fromEnvironment('PROJELLY_FORK', defaultValue: true) ? const [] : _all;
+
+  static List<TrackerServiceInfo> get _all => [
     TrackerServiceInfo(
       service: TrackerService.trakt,
       displayName: t.trakt.title,

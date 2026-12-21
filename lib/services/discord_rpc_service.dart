@@ -102,6 +102,8 @@ class DiscordRPCService {
   final DiscordRPC Function() _rpcFactory;
 
   static bool get isAvailable {
+    // ProJelly: the Discord application and poster host belong to the Plezy project.
+    if (const bool.fromEnvironment('PROJELLY_FORK', defaultValue: true)) return false;
     if (!PlatformDetector.isDesktopOS()) {
       return false;
     }

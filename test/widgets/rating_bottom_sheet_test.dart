@@ -42,7 +42,8 @@ void main() {
   });
   tearDown(_resetTrackerBindings);
 
-  testWidgets('an unratable tracker keeps its row so the sheet cannot resize under the user', (tester) async {
+  // ProJelly: trackers are off (they sign in through the Plezy project's registrations).
+  testWidgets('an unratable tracker keeps its row so the sheet cannot resize under the user', skip: true, (tester) async {
     // The score load resolves asynchronously and finds every tracker unratable
     // for this item. Removing those rows would shorten the sheet hundreds of ms
     // after it opens, and because sheets are bottom-anchored that slides the
@@ -71,7 +72,7 @@ void main() {
     expect(tester.getRect(find.text(t.rateSheet.server)).top, serverRowTop);
   });
 
-  testWidgets('tracker rows settle with an error when the item ids cannot be resolved', (tester) async {
+  testWidgets('tracker rows settle with an error when the item ids cannot be resolved', skip: true, (tester) async {
     await _seedAllTrackerSessions(_profileUuid);
     await _pumpRatingSheet(
       tester,

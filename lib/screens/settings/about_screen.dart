@@ -50,7 +50,7 @@ class AboutScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'JellyLabPlezy is a fork of Plezy by edde746 (GPL-3.0) with the JellyLab look: '
+                          'ProJelly is a fork of Plezy by edde746 (GPL-3.0) with the JellyLab look: '
                           'the JellyLab theme, Spotlight and Top 10. It is not made or endorsed by the Plezy project.',
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(color: tokens(context).textMuted),
                           textAlign: TextAlign.center,

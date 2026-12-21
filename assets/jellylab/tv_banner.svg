@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+<defs><radialGradient id="bbg" cx="30%" cy="45%" r="90%"><stop offset="0" stop-color="#1d0b11"/><stop offset="1" stop-color="#08080a"/></radialGradient></defs>
+<rect width="1280" height="720" fill="url(#bbg)"/>
+<svg x="60" y="120" width="480" height="480" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="75%">
+      <stop offset="0" stop-color="#1d0b11"/>
+      <stop offset="1" stop-color="#08080a"/>
+    </radialGradient>
+    <linearGradient id="play" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff5468"/>
+      <stop offset="1" stop-color="#c8162f"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+  </defs>
+  
+  <g transform="rotate(-28 512 512)">
+    <ellipse cx="512" cy="512" rx="300" ry="128" fill="none" stroke="#e5233b" stroke-opacity="0.35" stroke-width="22" filter="url(#glow)"/>
+    <ellipse cx="512" cy="512" rx="300" ry="128" fill="none" stroke="#ffffff" stroke-opacity="0.9" stroke-width="16"/>
+  </g>
+  <path d="M430 360 Q430 318 467 340 L668 470 Q704 512 668 554 L467 684 Q430 706 430 664 Z" fill="#e5233b" opacity="0.6" filter="url(#glow)"/>
+  <path d="M430 360 Q430 318 467 340 L668 470 Q704 512 668 554 L467 684 Q430 706 430 664 Z" fill="url(#play)"/>
+  <g transform="rotate(-28 512 512)">
+    <path d="M212 512 A300 128 0 0 0 812 512" fill="none" stroke="#ffffff" stroke-opacity="0.95" stroke-width="16"/>
+    <circle cx="790" cy="572" r="26" fill="#ffffff"/>
+  </g>
+</svg>
+<text x="560" y="400" font-family="Inter, Helvetica, Arial, sans-serif" font-size="150" font-weight="900" fill="#ffffff" letter-spacing="-4">Pro<tspan fill="#ef2d45">Jelly</tspan></text>
+</svg>

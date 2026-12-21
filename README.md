@@ -1,38 +1,56 @@
 <h1>
-  <img src="assets/jellylab/logo.png" alt="" height="28" style="vertical-align: middle;" />
-  JellyLabPlezy
+  <img src="assets/jellylab/logo.png" alt="" height="30" style="vertical-align: middle;" />
+  ProJelly
 </h1>
 
-A personal build of [Plezy](https://github.com/edde746/plezy), the Plex, Jellyfin and Emby client, dressed in the
-[JellyLab](https://github.com/XyPeRNuB/JellyLab) look. Everything Plezy does stays: direct play through mpv (HEVC,
-10-bit, HDR, Dolby Vision, lossless audio), downloads, Watch Together, trackers, Live TV, Seerr, gamepad and TV
-navigation.
+A media client for **Jellyfin** (and Plex and Emby) on Windows and Android, built on
+[Plezy](https://github.com/edde746/plezy) and dressed in the [JellyLab](https://github.com/XyPeRNuB/JellyLab) look.
+Plezy's player stays: direct play through mpv (HEVC, 10-bit, HDR, Dolby Vision, lossless audio), downloads, Watch
+Together, Live TV, Seerr, gamepad and TV navigation.
 
-**What JellyLab adds**
+<p align="center"><img src="assets/jellylab/tv_banner.svg" alt="ProJelly" width="520"></p>
 
-- **JellyLab theme, the default:** near-black with the JellyLab crimson and the Inter typeface. Plezy's other themes
-  are all still in Settings → Appearance → Theme.
-- **Spotlight** at the top of Home: the 12 newest additions on your Jellyfin server as wide cards on a 3D wheel. The
-  centre card faces you, the neighbours turn away; swipe or drag it (flick to spin), use the arrow keys, or let it turn
-  on its own. Ambient light from the art glows behind it. *NEW* on anything added in the last two weeks.
-- **Top 10** row: the best-rated series and movies on the server, with large outlined rank numbers.
-- Its own name, icon and app ID, so it installs next to Plezy.
+## What ProJelly adds
 
-Spotlight and Top 10 use the same queries as the JellyLab web theme, so the app and the browser agree. On Plex they
-don't show and Home falls back to Plezy's own hero.
+- **The JellyLab theme, by default:** near-black with the JellyLab crimson and the Inter typeface. Every Plezy theme and
+  the custom theme editor are still in Settings → Appearance → Theme, free.
+- **Spotlight** at the top of Home, the same wheel as the JellyLab web theme: the 12 newest additions on your Jellyfin
+  server. The centre card faces you with a crimson glow and shows the logo, year, rating, seasons or runtime, genres,
+  score and description, with **Watch now** (a film, or a series' next episode), **Favorite** and **More info**. The
+  neighbours turn toward you behind it. Drag it and flick to spin, click a side card, use the arrows, the dots, the arrow
+  keys or Shift + mouse wheel, or let it turn on its own every 8 seconds (it pauses under the mouse). The badge says
+  *Just added* or *New episodes*, and when.
+- **Top 10**: the best-rated series and films on the server, with large outlined rank numbers.
 
-## Builds
+Spotlight and Top 10 run the same queries as the JellyLab web theme, so the app and the browser show the same titles.
+On a Plex server Home keeps Plezy's own hero.
+
+## What is different from Plezy
+
+ProJelly is a separate app with its own name, icon, app ID (`net.deshipeer.projelly`) and link scheme (`projelly://`),
+so it installs next to Plezy. Following [Plezy's rules for forks](TRADEMARKS.md), it doesn't use services the Plezy
+project runs, so these are switched off:
+
+- Trakt, MyAnimeList, AniList, Simkl and MDBList sign-in (they use Plezy's app registrations and OAuth proxy)
+- Discord Rich Presence (Plezy's Discord application and poster host)
+- Uploading logs (Plezy's log server); copying logs still works
+- Crash reports, the update check and Plezy's alternate app icons
+
+ProJelly does not update itself, and it is built for Windows x64 and 64-bit Android only.
+
+## Building
 
 - **Android:** `flutter build apk --release --split-per-abi --dart-define=SUPPORTER_MODE=unlocked`
-- **Windows:** the *JellyLabPlezy build* GitHub Actions workflow (run it by hand, or push a `jlp-v*` tag) produces an
-  installer and a portable zip.
+- **Windows:** run the *ProJelly build* GitHub Actions workflow (by hand, or push a `jlp-v*` tag) for an installer and a
+  portable zip, or on Windows: `flutter precache --windows`, `windows\tool\install-patched-engine.ps1`, then
+  `flutter build windows --release --dart-define=SUPPORTER_MODE=unlocked` (needs Visual Studio 2022 with C++ and a JDK).
 
-`SUPPORTER_MODE=unlocked` is Plezy's own build switch for builds where the theme presets are free (Plezy uses it for
-its macOS and Linux builds).
+`SUPPORTER_MODE=unlocked` is Plezy's own switch for builds where the theme presets are free. iOS, macOS and Linux
+projects are left as they came from Plezy and are not built or maintained here.
 
 ## Credits and licence
 
-JellyLabPlezy is a fork of Plezy by [edde746](https://github.com/edde746) and its contributors, under the
-[GPL-3.0](LICENSE) like the original. It is not made or endorsed by the Plezy project. Plezy's own README is in
-[README-plezy.md](README-plezy.md). Inter is by The Inter Project Authors, under the SIL Open Font License
-(`assets/fonts/inter/OFL.txt`).
+ProJelly is a fork of Plezy by [edde746](https://github.com/edde746) and its contributors, under the
+[GPL-3.0](LICENSE) like the original. It is not made or endorsed by the Plezy project; please don't report ProJelly
+problems to Plezy. Plezy's own README is in [README-plezy.md](README-plezy.md). Inter is by The Inter Project Authors,
+under the SIL Open Font License (`assets/fonts/inter/OFL.txt`).
