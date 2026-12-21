@@ -95,7 +95,14 @@ class _JellyLabSpotlightState extends State<JellyLabSpotlight> {
 
   PageController? _controller;
   double _fraction = 0;
-  int _index = 0;
+
+  /// Page on the endless wheel; the title shown is [_page] modulo the count.
+  /// Starts far from zero so there are cards to the left of the first one.
+  int _page = -1;
+
+  int get _count => widget.items.length;
+  bool get _loops => _count > 1;
+  int get _index => _count == 0 ? 0 : _page % _count;
   Timer? _timer;
   bool _hovering = false;
   final _focus = FocusNode(debugLabel: 'jellylab_spotlight');
@@ -109,7 +116,12 @@ class _JellyLabSpotlightState extends State<JellyLabSpotlight> {
   @override
   void didUpdateWidget(JellyLabSpotlight old) {
     super.didUpdateWidget(old);
-    if (_index >= widget.items.length) _index = 0;
+    if (old.items.length != widget.items.length) {
+      _page = -1;
+      final old = _controller;
+      _controller = null;
+      if (old != null) WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    }
   }
 
   @override
@@ -125,28 +137,36 @@ class _JellyLabSpotlightState extends State<JellyLabSpotlight> {
     _timer = Timer.periodic(_turnEvery, (_) {
       final c = _controller;
       if (!mounted || _hovering || c == null || !c.hasClients || widget.items.length < 2) return;
-      _go(_index + 1);
+      _step(1);
     });
+  }
+
+  void _step(int by) {
+    final c = _controller;
+    if (c == null || !c.hasClients || !_loops) return;
+    c.animateToPage(_page + by, duration: const Duration(milliseconds: 650), curve: Curves.easeOutCubic);
   }
 
   void _go(int to) {
     final c = _controller;
     if (c == null || !c.hasClients || widget.items.isEmpty) return;
-    final n = widget.items.length;
-    final target = ((to % n) + n) % n;
-    // Wrapping from the last card back to the first spins the whole wheel;
-    // a short jump reads better than a long slide past every title.
-    if ((target - _index).abs() > 2) {
-      c.jumpToPage(target);
+    final n = _count;
+    // The shortest way round the wheel to title [to].
+    var d = ((to - _index) % n + n) % n;
+    if (d > n / 2) d -= n;
+    if (d == 0) return;
+    if (d.abs() > 2) {
+      c.jumpToPage(_page + d);
     } else {
-      c.animateToPage(target, duration: const Duration(milliseconds: 650), curve: Curves.easeOutCubic);
+      c.animateToPage(_page + d, duration: const Duration(milliseconds: 650), curve: Curves.easeOutCubic);
     }
   }
 
   PageController _controllerFor(double fraction) {
     if (_controller == null || (fraction - _fraction).abs() > 0.001) {
       final old = _controller;
-      _controller = PageController(viewportFraction: fraction, initialPage: _index);
+      if (_page < 0) _page = _loops ? _count * 1000 : 0;
+      _controller = PageController(viewportFraction: fraction, initialPage: _page);
       _fraction = fraction;
       if (old != null) WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
     }
@@ -156,12 +176,12 @@ class _JellyLabSpotlightState extends State<JellyLabSpotlight> {
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
-      _go(_index + 1);
+      _step(1);
       _restartTimer();
       return KeyEventResult.handled;
     }
     if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
-      _go(_index - 1);
+      _step(-1);
       _restartTimer();
       return KeyEventResult.handled;
     }
@@ -215,16 +235,16 @@ class _JellyLabSpotlightState extends State<JellyLabSpotlight> {
                       behavior: ScrollConfiguration.of(context).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
                       child: PageView.builder(
                         controller: controller,
-                        itemCount: items.length,
+                        itemCount: _loops ? null : items.length,
                         clipBehavior: Clip.none,
                         onPageChanged: (i) {
-                          setState(() => _index = i);
+                          setState(() => _page = i);
                           _restartTimer();
                         },
                         itemBuilder: (context, i) => AnimatedBuilder(
                           animation: controller,
                           builder: (context, child) {
-                            double page = _index.toDouble();
+                            double page = _page.toDouble();
                             if (controller.hasClients && controller.position.haveDimensions) {
                               page = controller.page ?? page;
                             }
@@ -244,12 +264,18 @@ class _JellyLabSpotlightState extends State<JellyLabSpotlight> {
                             child: SizedBox(
                               height: cardH,
                               child: _SpotlightCard(
-                                item: items[i],
-                                client: widget.clientFor(items[i]),
-                                active: i == _index,
+                                item: items[i % items.length],
+                                client: widget.clientFor(items[i % items.length]),
+                                active: i == _page,
                                 compact: narrow,
-                                onOpen: () => i == _index ? _open(items[i]) : _go(i),
-                                onPlay: () => _play(items[i]),
+                                onOpen: () => i == _page
+                                    ? _open(items[i % items.length])
+                                    : controller.animateToPage(
+                                        i,
+                                        duration: const Duration(milliseconds: 650),
+                                        curve: Curves.easeOutCubic,
+                                      ),
+                                onPlay: () => _play(items[i % items.length]),
                               ),
                             ),
                           ),
