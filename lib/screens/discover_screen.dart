@@ -32,6 +32,7 @@ import '../providers/multi_server_provider.dart';
 import '../providers/watch_state_store.dart';
 import '../widgets/hub_section.dart';
 import '../jellylab/jellylab_home.dart';
+import '../jellylab/jellylab_spot.dart';
 import '../services/jellyfin_client.dart';
 import '../widgets/app_menu.dart';
 import '../widgets/clickable_cursor.dart';
@@ -184,7 +185,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       _jlSpotlight.isEmpty && _onDeck.isNotEmpty && context.settingsRead(SettingsService.showHeroSection);
 
   /// JellyLab rows, read straight from the first visible Jellyfin server.
-  List<MediaItem> _jlSpotlight = const [];
+  List<JellyLabSpot> _jlSpotlight = const [];
   List<MediaItem> _jlTop10 = const [];
   int _jlRequest = 0;
 
@@ -202,11 +203,11 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       return;
     }
     try {
-      final rows = await Future.wait([jellyfin.fetchJellyLabSpotlight(), jellyfin.fetchJellyLabTop10()]);
+      final (spots, top) = await (jellyfin.fetchJellyLabSpotlight(), jellyfin.fetchJellyLabTop10()).wait;
       if (!mounted || request != _jlRequest) return;
       setState(() {
-        _jlSpotlight = rows[0];
-        _jlTop10 = rows[1];
+        _jlSpotlight = spots;
+        _jlTop10 = top;
       });
     } catch (e) {
       appLogger.d('JellyLab rows not loaded', error: e);
@@ -1056,8 +1057,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                   if (_jlSpotlight.isNotEmpty && showHeroSection) {
                     return SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.only(top: kToolbarHeight + MediaQuery.paddingOf(context).top),
-                        child: JellyLabSpotlight(items: _jlSpotlight, clientFor: _getMediaClientForItem),
+                        padding: EdgeInsets.only(top: kToolbarHeight + MediaQuery.paddingOf(context).top - 16),
+                        child: JellyLabSpotlight(spots: _jlSpotlight, clientFor: _getMediaClientForItem),
                       ),
                     );
                   }

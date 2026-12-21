@@ -16,7 +16,8 @@ mixin _JellyLabMethods on _JellyfinClientInternals {
   /// The 12 newest additions: series by when they last got new episodes,
   /// movies by when they were added, merged newest first. Only titles with
   /// backdrop art, since the Spotlight is built from it.
-  Future<List<MediaItem>> fetchJellyLabSpotlight({int limit = 12}) async {
+  Future<List<JellyLabSpot>> fetchJellyLabSpotlight({int limit = 12}) async {
+    final fields = '$_hubRowFields,DateLastContentAdded,Genres,ChildCount';
     final rows = await Future.wait([
       _safeFetchItemsArray(
         '/Items',
@@ -26,7 +27,7 @@ mixin _JellyLabMethods on _JellyfinClientInternals {
           'SortOrder': 'Descending',
           'Limit': '$limit',
           'HasBackdrop': 'true',
-          'Fields': '$_hubRowFields,DateLastContentAdded',
+          'Fields': fields,
         }),
       ),
       _safeFetchItemsArray(
@@ -37,13 +38,24 @@ mixin _JellyLabMethods on _JellyfinClientInternals {
           'SortOrder': 'Descending',
           'Limit': '$limit',
           'HasBackdrop': 'true',
+          'Fields': fields,
         }),
       ),
     ]);
-    DateTime stamp(Map<String, dynamic> j) =>
-        DateTime.tryParse('${j['DateLastContentAdded'] ?? j['DateCreated'] ?? ''}') ?? DateTime(1970);
-    final merged = [...rows[0], ...rows[1]]..sort((a, b) => stamp(b).compareTo(stamp(a)));
-    return _mapItems(merged.take(limit)).toList(growable: false);
+    DateTime? date(Object? v) => v is String ? DateTime.tryParse(v) : null;
+    final spots = <JellyLabSpot>[];
+    for (final json in [...rows[0], ...rows[1]]) {
+      final item = _mapItem(json);
+      if (item == null) continue;
+      final created = date(json['DateCreated']);
+      final added = date(json['DateLastContentAdded']) ?? created;
+      final newEpisodes =
+          json['Type'] == 'Series' && created != null && added != null && added.difference(created).inHours > 24;
+      spots.add(JellyLabSpot(item: item, added: added, newEpisodes: newEpisodes));
+    }
+    final epoch = DateTime(1970);
+    spots.sort((a, b) => (b.added ?? epoch).compareTo(a.added ?? epoch));
+    return spots.take(limit).toList(growable: false);
   }
 
   /// The ten best-rated series and movies on the server.
@@ -56,6 +68,7 @@ mixin _JellyLabMethods on _JellyfinClientInternals {
         'SortOrder': 'Descending',
         'Limit': '10',
         'HasCommunityRating': 'true',
+        'Fields': '$_hubRowFields,Genres,ChildCount',
       }),
     );
     return _mapItems(rows).toList(growable: false);
