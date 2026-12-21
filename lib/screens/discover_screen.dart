@@ -31,6 +31,8 @@ import '../providers/discover_provider.dart';
 import '../providers/multi_server_provider.dart';
 import '../providers/watch_state_store.dart';
 import '../widgets/hub_section.dart';
+import '../jellylab/jellylab_home.dart';
+import '../services/jellyfin_client.dart';
 import '../widgets/app_menu.dart';
 import '../widgets/clickable_cursor.dart';
 import '../widgets/loading_indicator_box.dart';
@@ -178,7 +180,38 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     return keys;
   }
 
-  bool get _isHeroSectionVisible => _onDeck.isNotEmpty && context.settingsRead(SettingsService.showHeroSection);
+  bool get _isHeroSectionVisible =>
+      _jlSpotlight.isEmpty && _onDeck.isNotEmpty && context.settingsRead(SettingsService.showHeroSection);
+
+  /// JellyLab rows, read straight from the first visible Jellyfin server.
+  List<MediaItem> _jlSpotlight = const [];
+  List<MediaItem> _jlTop10 = const [];
+  int _jlRequest = 0;
+
+  Future<void> _loadJellyLab() async {
+    final request = ++_jlRequest;
+    final clients = context.read<MultiServerProvider>().serverManager.visibleOnlineClients.values;
+    final jellyfin = clients.whereType<JellyfinClient>().firstOrNull;
+    if (jellyfin == null) {
+      if (_jlSpotlight.isNotEmpty || _jlTop10.isNotEmpty) {
+        setState(() {
+          _jlSpotlight = const [];
+          _jlTop10 = const [];
+        });
+      }
+      return;
+    }
+    try {
+      final rows = await Future.wait([jellyfin.fetchJellyLabSpotlight(), jellyfin.fetchJellyLabTop10()]);
+      if (!mounted || request != _jlRequest) return;
+      setState(() {
+        _jlSpotlight = rows[0];
+        _jlTop10 = rows[1];
+      });
+    } catch (e) {
+      appLogger.d('JellyLab rows not loaded', error: e);
+    }
+  }
 
   // Memoized on provider list identity (the provider always replaces _onDeck/
   // _hubs with fresh instances on change, never mutates in place) so unrelated
@@ -400,6 +433,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     _discover.addListener(_onDiscoverChanged);
     _updateHubKeys();
     unawaited(_discover.load());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_loadJellyLab());
+    });
     _startAutoScroll();
   }
 
@@ -422,6 +458,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     final generation = _discover.loadGeneration;
     final isNewLoad = generation != _seenLoadGeneration;
     _seenLoadGeneration = generation;
+    if (isNewLoad) unawaited(_loadJellyLab());
     final heroOutOfBounds = _heroIndex.value >= _onDeck.length;
     final signature = _renderSignature;
     final renderChanged = isNewLoad || heroOutOfBounds || signature != _seenRenderSignature;
@@ -1016,6 +1053,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
               // Hero Section (Continue Watching) - at top of screen
               Builder(
                 builder: (context) {
+                  if (_jlSpotlight.isNotEmpty && showHeroSection) {
+                    return SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.only(top: kToolbarHeight + MediaQuery.paddingOf(context).top),
+                        child: JellyLabSpotlight(items: _jlSpotlight, clientFor: _getMediaClientForItem),
+                      ),
+                    );
+                  }
                   if (_onDeck.isNotEmpty && showHeroSection) {
                     return _buildHeroSection();
                   }
@@ -1042,6 +1087,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       onVerticalNavigation: (isUp) => _handleVerticalNavigation(0, isUp),
                       onNavigateUp: _focusTopBoundary,
                       onNavigateToSidebar: _navigateToSidebar,
+                    ),
+                  ),
+
+                if (_jlTop10.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: JellyLabTop10(items: _jlTop10, clientFor: _getMediaClientForItem),
                     ),
                   ),
 

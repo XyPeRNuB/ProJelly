@@ -47,6 +47,8 @@ import '../watch_together/services/watch_party_relays.dart';
 /// platform between [light] and [dark]; every other value is one fixed palette,
 /// [custom] the one stored in [SettingsService.customThemePalette].
 enum ThemeMode {
+  /// JellyLab: near-black with the JellyLab crimson. The default.
+  jellylab,
   system,
   light,
   dark,
@@ -61,7 +63,7 @@ enum ThemeMode {
   /// The presets and Custom are Supporter perks; the built-ins are free in
   /// every build.
   bool get isSupporterPerk => switch (this) {
-    system || light || dark || oled => false,
+    jellylab || system || light || dark || oled => false,
     ember || glacier || forest || plum || paper || custom => true,
   };
 }
@@ -982,7 +984,7 @@ class SettingsService extends BaseSharedPreferencesService {
   static final syncOffsetScope = PlayerSettingScopePref('sync_offset_scope', [audioSyncOffset, subtitleSyncOffset]);
   static final displaySwitchDelay = IntPref('display_switch_delay', transform: (v) => v.clamp(0, 10));
 
-  static ThemeMode _tvAwareThemeModeDefault() => PlatformDetector.isTV() ? ThemeMode.oled : ThemeMode.system;
+  static ThemeMode _tvAwareThemeModeDefault() => ThemeMode.jellylab;
   static const themeMode = EnumPref<ThemeMode>(
     'theme_mode',
     values: ThemeMode.values,

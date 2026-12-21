@@ -132,6 +132,7 @@ class ThemeProvider extends ChangeNotifier with DisposableChangeNotifierMixin, W
   /// The palette [mode] paints with: [customPalette] for Custom, null for
   /// System, which follows the platform between Light and Dark.
   static MonoPalette? paletteFor(settings.ThemeMode mode, {MonoPalette? customPalette}) => switch (mode) {
+    settings.ThemeMode.jellylab => MonoPalette.jellylab,
     settings.ThemeMode.system => null,
     settings.ThemeMode.light => MonoPalette.light,
     settings.ThemeMode.dark => MonoPalette.dark,
@@ -250,6 +251,7 @@ class ThemeProvider extends ChangeNotifier with DisposableChangeNotifierMixin, W
   }
 
   IconData get themeModeIcon => switch (_choice.mode) {
+    settings.ThemeMode.jellylab => Symbols.movie_filter_rounded,
     settings.ThemeMode.light => Symbols.light_mode_rounded,
     settings.ThemeMode.dark => Symbols.dark_mode_rounded,
     settings.ThemeMode.oled => Symbols.contrast_rounded,

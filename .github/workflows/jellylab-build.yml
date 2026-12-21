@@ -1,0 +1,72 @@
+# JellyLabPlezy builds: Windows x64 (installer + portable) on a GitHub Windows
+# runner. Plezy's own workflows are kept in .github/workflows-upstream for
+# reference and do not run here.
+name: JellyLabPlezy build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["jlp-v*"]
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: "3.47.1"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install dependencies
+        shell: pwsh
+        run: flutter pub get --enforce-lockfile --no-example
+
+      - name: Install patched Flutter engine (DComp)
+        shell: pwsh
+        run: |
+          flutter precache --windows
+          .\windows\tool\install-patched-engine.ps1
+
+      - name: Build
+        shell: pwsh
+        run: flutter build windows --release --dart-define=SUPPORTER_MODE=unlocked --dart-define=GIT_COMMIT=${{ github.sha }}
+
+      - name: Check the bundle
+        shell: pwsh
+        run: |
+          $dir = "build/windows/x64/runner/Release"
+          foreach ($f in @("jellylabplezy.exe", "flutter_windows.dll", "libmpv-2.dll", "data/app.so", "msvcp140.dll", "vcruntime140.dll")) {
+            if (-not (Test-Path (Join-Path $dir $f))) { throw "missing $f" }
+          }
+
+      - name: Installer and portable
+        shell: pwsh
+        run: |
+          $v = (python3 scripts/pubspec_version.py pubspec.yaml).Split('+')[0]
+          .\windows\build-installer.ps1 -X64BuildDir "build/windows/x64/runner/Release" -Version "$v"
+          Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath "jellylabplezy-windows-x64-portable.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jellylabplezy-windows
+          path: |
+            **/jellylabplezy-windows-installer.exe
+            jellylabplezy-windows-x64-portable.zip
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            **/jellylabplezy-windows-installer.exe
+            jellylabplezy-windows-x64-portable.zip

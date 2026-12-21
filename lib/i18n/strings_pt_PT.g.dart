@@ -104,7 +104,7 @@ class _Translations$app$pt_PT extends Translations$app$pt {
 	final TranslationsPtPt _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Plezy';
+	@override String get title => 'JellyLabPlezy';
 }
 
 // Path: appIcon
@@ -3435,7 +3435,7 @@ class _Translations$services$libraryFilter$pt_PT extends Translations$services$l
 extension on TranslationsPtPt {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
-			'app.title' => 'Plezy',
+			'app.title' => 'JellyLabPlezy',
 			'appIcon.title' => 'Ícone da aplicação',
 			'appIcon.defaultIcon' => 'Predefinido',
 			'appIcon.current' => 'Ícone atual',

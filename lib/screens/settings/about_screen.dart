@@ -33,7 +33,7 @@ class AboutScreen extends StatelessWidget {
                     child: Column(
                       children: [
                         const SizedBox(height: 24),
-                        Image.asset('assets/plezy.png', width: 80, height: 80),
+                        Image.asset('assets/jellylab/logo.png', width: 80, height: 80),
                         const SizedBox(height: 16),
                         Text(appName, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: .bold)),
                         const SizedBox(height: 8),
@@ -46,6 +46,13 @@ class AboutScreen extends StatelessWidget {
                         Text(
                           t.about.appDescription,
                           style: Theme.of(context).textTheme.bodyLarge,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'JellyLabPlezy is a fork of Plezy by edde746 (GPL-3.0) with the JellyLab look: '
+                          'the JellyLab theme, Spotlight and Top 10. It is not made or endorsed by the Plezy project.',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: tokens(context).textMuted),
                           textAlign: TextAlign.center,
                         ),
                       ],

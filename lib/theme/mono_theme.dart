@@ -87,6 +87,18 @@ class MonoPalette {
     accent: Color(0xFFEDEDED),
   );
 
+  /// JellyLab: the near-black and crimson of the JellyLab Jellyfin theme
+  /// (#08080A page, #121216 panels). The crimson is a shade lighter than the
+  /// web theme's #E5233B so it clears 4.5:1 as text on both.
+  static const jellylab = MonoPalette(
+    bg: Color(0xFF08080A),
+    surface: Color(0xFF121216),
+    outline: Color(0x14FFFFFF),
+    text: Color(0xFFF1F1F4),
+    textMuted: Color(0xFF9898A4),
+    accent: Color(0xFFEF2D45),
+  );
+
   // Presets keep bg/surface low-chroma so artwork stays the loudest thing on
   // screen; the character is in the tint and the accent. Every accent clears
   // 4.5:1 against bg and surface, because primary is also used as text.
@@ -266,6 +278,8 @@ ThemeData _buildMonoTheme(MonoPalette c, {required TargetPlatform platform}) {
     // Linux resolves UI text through fontconfig, which on a minimal desktop
     // may have no CJK font at all; the bundled subtitle fonts (pubspec
     // `fonts:`) cover it. Other platforms keep their native CJK fonts.
+    // JellyLab typeface, bundled (SIL OFL, assets/fonts/inter/OFL.txt).
+    fontFamily: 'Inter',
     fontFamilyFallback: platform == TargetPlatform.linux ? const ['Go Noto Current', 'Go Noto Current Hangul'] : null,
     colorScheme: ColorScheme(
       brightness: brightness,

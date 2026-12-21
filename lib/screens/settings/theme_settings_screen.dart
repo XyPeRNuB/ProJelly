@@ -24,6 +24,7 @@ import 'custom_theme_editor_screen.dart';
 import 'settings_utils.dart';
 
 const _builtIns = [
+  settings.ThemeMode.jellylab,
   settings.ThemeMode.system,
   settings.ThemeMode.light,
   settings.ThemeMode.dark,

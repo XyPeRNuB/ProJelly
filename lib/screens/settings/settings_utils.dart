@@ -20,6 +20,7 @@ import '../../widgets/tv_color_picker.dart';
 import '../../widgets/tv_number_spinner.dart';
 
 String themeModeLabel(settings.ThemeMode mode) => switch (mode) {
+  settings.ThemeMode.jellylab => 'JellyLab',
   settings.ThemeMode.system => t.settings.systemTheme,
   settings.ThemeMode.light => t.settings.lightTheme,
   settings.ThemeMode.dark => t.settings.darkTheme,
