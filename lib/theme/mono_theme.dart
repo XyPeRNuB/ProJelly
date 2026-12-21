@@ -424,7 +424,13 @@ ThemeData _buildMonoTheme(MonoPalette c, {required TargetPlatform platform}) {
 InputDecorationTheme _inputDecorationTheme(Color text, Color textMuted) {
   final unfocusedFill = text.withValues(alpha: 0.08);
   final focusedFill = text.withValues(alpha: 0.18);
-  const border = OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12)), borderSide: BorderSide.none);
+  // ProJelly: a filled (underline-style) border with no line, so a floating
+  // label sits inside the box instead of straddling its top edge the way an
+  // outline border places it.
+  const border = UnderlineInputBorder(
+    borderRadius: BorderRadius.all(Radius.circular(12)),
+    borderSide: BorderSide.none,
+  );
   return InputDecorationTheme(
     filled: true,
     fillColor: WidgetStateColor.resolveWith(
