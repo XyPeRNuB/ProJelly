@@ -332,6 +332,9 @@ Write-Host "Created: $SetupScript" -ForegroundColor Green
 
 Write-Host "`nChecking for Inno Setup..." -ForegroundColor Cyan
 $InnoSetupPath = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+# winget installs Inno Setup per user when not elevated system-wide.
+$UserInno = Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe"
+if (-not (Test-Path $InnoSetupPath) -and (Test-Path $UserInno)) { $InnoSetupPath = $UserInno }
 
 if (-not (Test-Path $InnoSetupPath)) {
     Write-Host "Inno Setup not found. Installing via Chocolatey..." -ForegroundColor Yellow
