@@ -37,7 +37,8 @@ void main() {
             childCount: i + 1,
             rating: 7.9 + i * 0.1,
             genres: const ['Animation', 'Comedy'],
-            summary: 'Shadowbrokers are those who go unnoticed, posing as unremarkable people, when in truth they '
+            summary:
+                'Shadowbrokers are those who go unnoticed, posing as unremarkable people, when in truth they '
                 'control everything from behind the scenes. A long summary that wraps over a few lines.',
           ),
           added: DateTime.now().subtract(Duration(days: i)),

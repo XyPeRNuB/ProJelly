@@ -137,6 +137,10 @@ class _JellyLabSpotlightState extends State<JellyLabSpotlight> with TickerProvid
   int _wrap(int i) => ((i % _n) + _n) % _n;
   int get _current => _wrap(_pos.value.round());
 
+  /// The title in front, for tests.
+  @visibleForTesting
+  int get currentIndex => _current;
+
   @override
   void initState() {
     super.initState();
@@ -298,11 +302,14 @@ class _JellyLabSpotlightState extends State<JellyLabSpotlight> with TickerProvid
               top: 22,
               width: w,
               height: h,
-              child: IgnorePointer(
-                ignoring: a > 2.5,
-                child: Transform(
-                  alignment: Alignment.center,
-                  transform: m,
+              // The turn goes outside everything that hit-tests against its own
+              // box: taps must be checked where the card is drawn, not where it
+              // would sit unturned (behind the centre card).
+              child: Transform(
+                alignment: Alignment.center,
+                transform: m,
+                child: IgnorePointer(
+                  ignoring: a > 2.5,
                   child: Opacity(
                     opacity: v[5].clamp(0.0, 1.0),
                     child: _WheelCard(
@@ -338,6 +345,9 @@ class _JellyLabSpotlightState extends State<JellyLabSpotlight> with TickerProvid
               onPointerSignal: _onSignal,
               child: GestureDetector(
                 behavior: HitTestBehavior.translucent,
+                // Count the drag from where the finger went down, so the wheel
+                // tracks it exactly (no lost slop at the start).
+                dragStartBehavior: DragStartBehavior.down,
                 onHorizontalDragStart: (_) {
                   _dragging = true;
                   _pos.stop();
